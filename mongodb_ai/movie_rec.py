@@ -1,5 +1,5 @@
 import pymongo
-# import requests
+import requests
 
 client = pymongo.MongoClient("mongodb+srv://test:123456798@cluster0.rlurggg.mongodb.net/?appName=Cluster0")
 db = client.sample_mflix
@@ -9,7 +9,7 @@ print("Connected to MongoDB", collection.find_one())
 print("Connected to MongoDB", collection.find().limit(10))
 
 hf_token = 'YOUR_HUGGINGFACE_API_KEY'
-embedding_url = "https://api-inference.huggingface.co/pipeline/feature-extraction/sentence-transformers/all-MiniLM-L6-v2"
+embedding_url = "YOUR_HUGGINGFACE_EMBEDDING_API_URL"
 
 def generate_embedding(text: str) -> list[float]:
 
