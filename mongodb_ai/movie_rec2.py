@@ -1,9 +1,13 @@
 import pymongo
 import openai
+import os
+from dotenv import load_dotenv
 
-# openai.api_key = 'YOUR_OPENAI_API_KEY'
+load_dotenv()
 
-client = pymongo.MongoClient("mongodb+srv://tesk:pass@cluster0.svcxhgj.mongodb.net/?retryWrites=true&w=majority")
+openai.api_key = 'YOUR_OPENAI_API_KEY'
+
+client = pymongo.MongoClient(os.environ["MONGO_URI"])
 db = client.sample_mflix
 collection = db.embedded_movies
 

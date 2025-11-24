@@ -1,16 +1,20 @@
 import pymongo
 import requests
+import os
+from dotenv import load_dotenv
 
-client = pymongo.MongoClient("mongodb+srv://test:123456798@cluster0.rlurggg.mongodb.net/?appName=Cluster0")
+load_dotenv()
+
+
+client = pymongo.MongoClient(os.environ["MONGO_URI"])
 db = client.sample_mflix
 collection = db.movies
 
 print("Connected to MongoDB", collection.find_one())
 print("Connected to MongoDB", collection.find().limit(10))
 
-hf_token = 'YOUR_HUGGINGFACE_API_KEY'
-embedding_url = "YOUR_HUGGINGFACE_EMBEDDING_API_URL"
-
+hf_token = 'HF_TOKEN'
+embedding_url = 'EMBEDDING_URL'
 def generate_embedding(text: str) -> list[float]:
 
   response = requests.post(
