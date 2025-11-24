@@ -8,38 +8,36 @@ collection = db.movies
 print("Connected to MongoDB", collection.find_one())
 print("Connected to MongoDB", collection.find().limit(10))
 
+hf_token = 'YOUR_HUGGINGFACE_API_KEY'
+embedding_url = "https://api-inference.huggingface.co/pipeline/feature-extraction/sentence-transformers/all-MiniLM-L6-v2"
 
+def generate_embedding(text: str) -> list[float]:
 
-# hf_token = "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"
-# embedding_url = "https://api-inference.huggingface.co/pipeline/feature-extraction/sentence-transformers/all-MiniLM-L6-v2"
+  response = requests.post(
+    embedding_url,
+    headers={"Authorization": f"Bearer {hf_token}"},
+    json={"inputs": text})
 
-# def generate_embedding(text: str) -> list[float]:
+  if response.status_code != 200:
+    raise ValueError(f"Request failed with status code {response.status_code}: {response.text}")
 
-#   response = requests.post(
-#     embedding_url,
-#     headers={"Authorization": f"Bearer {hf_token}"},
-#     json={"inputs": text})
+  return response.json()
 
-#   if response.status_code != 200:
-#     raise ValueError(f"Request failed with status code {response.status_code}: {response.text}")
+for doc in collection.find({'plot':{"$exists": True}}).limit(50):
+  doc['plot_embedding_hf'] = generate_embedding(doc['plot'])
+  collection.replace_one({'_id': doc['_id']}, doc)
 
-#   return response.json()
+query = "imaginary characters from outer space at war"
 
-# for doc in collection.find({'plot':{"$exists": True}}).limit(50):
-#   doc['plot_embedding_hf'] = generate_embedding(doc['plot'])
-#   collection.replace_one({'_id': doc['_id']}, doc)
+results = collection.aggregate([
+  {"$vectorSearch": {
+    "queryVector": generate_embedding(query),
+    "path": "plot_embedding_hf",
+    "numCandidates": 100,
+    "limit": 4,
+    "index": "PlotSemanticSearch",
+      }}
+]);
 
-# query = "imaginary characters from outer space at war"
-
-# results = collection.aggregate([
-#   {"$vectorSearch": {
-#     "queryVector": generate_embedding(query),
-#     "path": "plot_embedding_hf",
-#     "numCandidates": 100,
-#     "limit": 4,
-#     "index": "PlotSemanticSearch",
-#       }}
-# ]);
-
-# for document in results:
-#     print(f'Movie Name: {document["title"]},\nMovie Plot: {document["plot"]}\n')
+for document in results:
+    print(f'Movie Name: {document["title"]},\nMovie Plot: {document["plot"]}\n')

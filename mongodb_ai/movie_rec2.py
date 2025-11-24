@@ -1,8 +1,7 @@
 import pymongo
 import openai
 
-# Set your OpenAI API key
-openai.api_key = ''
+# openai.api_key = 'YOUR_OPENAI_API_KEY'
 
 client = pymongo.MongoClient("mongodb+srv://tesk:pass@cluster0.svcxhgj.mongodb.net/?retryWrites=true&w=majority")
 db = client.sample_mflix
